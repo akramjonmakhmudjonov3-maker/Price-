@@ -1,0 +1,15 @@
+const grid=document.getElementById("grid"),detail=document.getElementById("detail"),body=document.getElementById("detailBody");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function photo(p){return `<div class="photo"><img src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.remove();this.parentElement.innerHTML='<div class=\\'placeholder\\'>BS</div>'"></div>`}
+function render(){const q=document.getElementById("search").value.toLowerCase().trim(),t=document.getElementById("type").value;
+const list=PRODUCTS.filter(p=>(t==="all"||p.type===t)&&[p.code,p.name,p.type,p.description].join(" ").toLowerCase().includes(q));
+document.getElementById("count").textContent=`${list.length} из 100 моделей`;document.getElementById("empty").hidden=!!list.length;
+grid.innerHTML=list.map(p=>`<article class="card" data-id="${p.id}" tabindex="0">${photo(p)}<div class="info"><div class="topline"><span>${esc(p.type)}</span><span>${p.code}</span></div><h3>${esc(p.name)}</h3><p>${esc(p.composition)}${p.gsm.length?" · "+p.gsm.join(" / ")+" GSM":""}</p><span class="more">ПОДРОБНЕЕ →</span></div></article>`).join("")}
+function openProduct(id){const p=PRODUCTS.find(x=>x.id===Number(id));if(!p)return;
+let table=p.prices.length?`<div class="prices"><h3>Таблица цен</h3><table><thead><tr><th>Размер</th>${p.gsm.map(g=>`<th>${g}<br>GSM</th>`).join("")}</tr></thead><tbody>${p.prices.map(r=>`<tr><td>${esc(r[0])}</td>${r.slice(1).map(v=>`<td>$${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table><p class="note">${esc(p.note)}</p></div>`:`<div class="prices"><p class="note">Характеристики и цены этой модели будут добавлены после получения данных.</p></div>`;
+body.innerHTML=`<div class="detailtop">${photo(p)}<div class="specs"><p class="eyebrow">BILNUR SOFT TEXTILE · ${esc(p.type)}</p><h2>${esc(p.code)}</h2><b>${esc(p.name)}</b><p>${esc(p.description)}</p><div class="specgrid">${[["Состав",p.composition],["Плетение",p.weave],["Пряжа",p.yarn],["Окрашивание",p.dyeing],["Плотность",p.gsm.length?p.gsm.join(" · ")+" GSM":"Уточняется"],["Размеры",p.sizes.length?p.sizes.join(" · "):"Уточняются"]].map(x=>`<div class="spec"><small>${x[0]}</small><b>${esc(x[1])}</b></div>`).join("")}</div></div></div>${table}`;
+detail.showModal()}
+grid.addEventListener("click",e=>{const c=e.target.closest(".card");if(c)openProduct(c.dataset.id)});
+grid.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("card")){e.preventDefault();openProduct(e.target.dataset.id)}});
+document.getElementById("search").addEventListener("input",render);document.getElementById("type").addEventListener("change",render);
+document.getElementById("close").addEventListener("click",()=>detail.close());detail.addEventListener("click",e=>{if(e.target===detail)detail.close()});render();
